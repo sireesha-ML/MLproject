@@ -6,6 +6,8 @@ import sys
 from src.exception import customException
 import dill
 from sklearn.metrics import r2_score
+from sklearn.model_selection import GridSearchCV
+
 
 def save_object(file_path,obj):
     try:
@@ -17,12 +19,16 @@ def save_object(file_path,obj):
         raise customException(e,sys)
     
 
-def evaluate_model(x_train, y_train, x_test, y_test, models):
+def evaluate_model(x_train, y_train, x_test, y_test, models, param):
     try:
         report = {}
 
         for model_name, model in models.items():
-            model.fit(x_train, y_train)
+            gs=GridSearchCV(model,param[model_name],cv=3)
+            gs.fit(x_train,y_train)
+            model.set_params(**gs.best_params_)
+            model.fit(x_train,y_train)
+          #  model.fit(x_train, y_train)
 
             y_test_pred = model.predict(x_test)
             report[model_name] = r2_score(y_test, y_test_pred)
